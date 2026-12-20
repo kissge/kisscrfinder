@@ -1,6 +1,7 @@
 package do_.eki.yo.kisscrfinder.service
 
 import android.accessibilityservice.AccessibilityService
+import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
@@ -47,6 +48,16 @@ class ScreenTextService : AccessibilityService() {
         dao = DetectionDatabase.get(this).detectionDao()
         notifier = DetectionNotifier(this)
         notifier.ensureChannel()
+        notifier.cancelServiceDisabled()
+    }
+
+    // Called when the user turns the service off in accessibility settings.
+    override fun onUnbind(intent: Intent?): Boolean {
+        DetectionNotifier(this).run {
+            ensureChannel()
+            notifyServiceDisabled()
+        }
+        return super.onUnbind(intent)
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
